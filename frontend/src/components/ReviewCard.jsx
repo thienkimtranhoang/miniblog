@@ -31,6 +31,13 @@ function renderStars(rating) {
 }
 
 
+function formatExcerpt(excerpt) {
+  const text = (excerpt || "").trim().replace(/^"+|"+$/g, "");
+  const body = text.replace(/(?:\.\.\.|\u2026)\s*$/, "");
+  return body ? `"${body}..."` : "";
+}
+
+
 export default function ReviewCard({ review, index }) {
   const coverSource = getCoverSource(review.cover_url);
   const category = review.category || "other";
@@ -49,14 +56,14 @@ export default function ReviewCard({ review, index }) {
       <div className="card-content">
         <span className="category-tag">{formatCategory(category)}</span>
         <h2 className="card-title">{review.title}</h2>
-        <p className="card-author">{review.author}</p>
+        <p className="card-year">{review.year}</p>
         <div className="card-meta-row">
           <div className="stars" aria-label={`${review.rating} out of 5 stars`}>
             {renderStars(review.rating)}
           </div>
           <HeartButton initialCount={review.hearts_count} reviewId={review.id} />
         </div>
-        <p className="card-excerpt">{review.excerpt}</p>
+        <p className="card-excerpt">{formatExcerpt(review.excerpt)}</p>
         <Link className="read-more" to={`/review/${review.id}`}>
           Read more →
         </Link>

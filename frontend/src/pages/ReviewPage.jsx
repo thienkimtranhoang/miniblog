@@ -155,7 +155,7 @@ export default function ReviewPage() {
             <header className="review-header">
               <span className="category-tag">{formatCategory(category)}</span>
               <h1>{review.title}</h1>
-              <p className="review-author">{review.author}</p>
+              <p className="review-year">{review.year}</p>
             </header>
 
             <div className="review-meta">

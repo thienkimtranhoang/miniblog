@@ -77,6 +77,12 @@ def normalize_rating(rating: int):
     return rating
 
 
+def normalize_year(year: int):
+    if year < 0 or year > 9999:
+        raise HTTPException(status_code=400, detail="Year must be between 0 and 9999")
+    return year
+
+
 def clean_required_text(value: str, field_name: str):
     cleaned = value.strip()
     if not cleaned:
@@ -152,7 +158,7 @@ def unheart_review(review_id: int):
 @app.post("/reviews", status_code=201)
 async def publish_review(
     title: str = Form(...),
-    author: str = Form(...),
+    year: int = Form(...),
     category: str = Form(...),
     rating: int = Form(...),
     excerpt: str = Form(...),
@@ -167,7 +173,7 @@ async def publish_review(
 
     return create_review(
         title=clean_required_text(title, "Title"),
-        author=clean_required_text(author, "Author"),
+        year=normalize_year(year),
         category=normalize_category(category),
         rating=normalize_rating(rating),
         excerpt=clean_required_text(excerpt, "Excerpt"),
@@ -181,7 +187,7 @@ async def publish_review(
 async def edit_review(
     review_id: int,
     title: str = Form(...),
-    author: str = Form(...),
+    year: int = Form(...),
     category: str = Form(...),
     rating: int = Form(...),
     excerpt: str = Form(...),
@@ -209,7 +215,7 @@ async def edit_review(
     return update_review(
         review_id=review_id,
         title=clean_required_text(title, "Title"),
-        author=clean_required_text(author, "Author"),
+        year=normalize_year(year),
         category=normalize_category(category),
         rating=normalize_rating(rating),
         excerpt=clean_required_text(excerpt, "Excerpt"),

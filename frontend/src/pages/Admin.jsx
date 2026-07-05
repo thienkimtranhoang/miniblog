@@ -7,7 +7,7 @@ import Navbar from "../components/Navbar.jsx";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 const EMPTY_FORM = {
   title: "",
-  author: "",
+  year: "",
   category: "book",
   rating: 5,
   excerpt: "",
@@ -58,7 +58,7 @@ export default function Admin() {
         const review = await response.json();
         setForm({
           title: review.title || "",
-          author: review.author || "",
+          year: review.year == null ? "" : String(review.year),
           category: review.category || "book",
           rating: review.rating || 5,
           excerpt: review.excerpt || "",
@@ -168,8 +168,8 @@ export default function Admin() {
   }
 
   async function submitReview() {
-    if (!form.title.trim() || !form.author.trim() || !form.excerpt.trim() || !form.body.trim()) {
-      setStatus({ type: "error", message: "Title, author, excerpt, and review body are required." });
+    if (!form.title.trim() || !String(form.year).trim() || !form.excerpt.trim() || !form.body.trim()) {
+      setStatus({ type: "error", message: "Title, year, excerpt, and review body are required." });
       return;
     }
     if (!adminPassword) {
@@ -179,7 +179,7 @@ export default function Admin() {
 
     const payload = new FormData();
     payload.append("title", form.title);
-    payload.append("author", form.author);
+    payload.append("year", String(form.year));
     payload.append("category", form.category);
     payload.append("rating", String(form.rating));
     payload.append("excerpt", form.excerpt);
@@ -292,11 +292,15 @@ export default function Admin() {
             </label>
 
             <label className="field">
-              <span>Author / Director / Artist</span>
+              <span>Year</span>
               <input
-                onChange={(event) => updateField("author", event.target.value)}
-                type="text"
-                value={form.author}
+                inputMode="numeric"
+                max="9999"
+                min="0"
+                onChange={(event) => updateField("year", event.target.value)}
+                step="1"
+                type="number"
+                value={form.year}
               />
             </label>
 

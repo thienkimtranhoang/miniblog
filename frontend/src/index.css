@@ -394,7 +394,7 @@ button {
   line-height: 1.08;
 }
 
-.card-author {
+.card-year {
   margin: 9px 0 0;
   color: var(--muted);
 }
@@ -570,7 +570,7 @@ button {
   line-height: 1.04;
 }
 
-.review-author {
+.review-year {
   margin: 14px 0 0;
   color: var(--muted);
   font-size: 1.1rem;
