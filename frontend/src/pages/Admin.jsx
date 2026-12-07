@@ -26,6 +26,7 @@ export default function Admin() {
   const [unlocked, setUnlocked] = useState(() => Boolean(sessionStorage.getItem("review-admin-password")));
   const [checkingPassword, setCheckingPassword] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+  const isBlog = form.category === "blog";
   const [currentCoverUrl, setCurrentCoverUrl] = useState("");
   const [removeCover, setRemoveCover] = useState(false);
   const [loadingReview, setLoadingReview] = useState(false);
@@ -168,20 +169,24 @@ export default function Admin() {
   }
 
   async function submitReview() {
-    if (!form.title.trim() || !String(form.year).trim() || !form.excerpt.trim() || !form.body.trim()) {
-      setStatus({ type: "error", message: "Title, year, excerpt, and review body are required." });
+    if (!form.title.trim() || (!isBlog && !String(form.year).trim()) || !form.excerpt.trim() || !form.body.trim()) {
+      setStatus({ type: "error", message: isBlog ? "Title, excerpt, and body are required." : "Title, year, excerpt, and body are required." });
       return;
     }
     if (!adminPassword) {
       setStatus({ type: "error", message: "Admin session expired. Refresh and enter the password again." });
       return;
     }
+    if (form.cover && form.cover.size > 3 * 1024 * 1024) {
+      setStatus({ type: "error", message: "Choose an image no larger than 3 MB." });
+      return;
+    }
 
     const payload = new FormData();
     payload.append("title", form.title);
-    payload.append("year", String(form.year));
+    if (!isBlog) payload.append("year", String(form.year));
     payload.append("category", form.category);
-    payload.append("rating", String(form.rating));
+    if (!isBlog) payload.append("rating", String(form.rating));
     payload.append("excerpt", form.excerpt);
     payload.append("body", form.body);
     payload.append("remove_cover", String(removeCover));
@@ -222,7 +227,7 @@ export default function Admin() {
       setForm(EMPTY_FORM);
       setRemoveCover(false);
       setCurrentCoverUrl("");
-      setStatus({ type: "success", message: "Review published." });
+      setStatus({ type: "success", message: "Post published." });
     } catch (err) {
       setStatus({ type: "error", message: err.message || "Could not save review" });
     } finally {
@@ -236,7 +241,7 @@ export default function Admin() {
         <Navbar />
         <main className="admin-gate">
           <div className="gate-panel">
-          <h1>{isEditing ? "Edit Review" : "Admin"}</h1>
+          <h1>{isEditing ? "Edit Post" : "Admin"}</h1>
           <p>Enter the publishing password.</p>
             <input
               autoFocus
@@ -266,7 +271,7 @@ export default function Admin() {
 
       <main className="admin-page">
         <header className="admin-header">
-          <h1>{isEditing ? "Edit Review" : "Publish Review"}</h1>
+          <h1>{isEditing ? "Edit Post" : "Publish Post"}</h1>
           <p>{isEditing ? "Revise the saved piece and keep its original date." : "Draft in Markdown, attach a cover if you have one, then publish."}</p>
         </header>
 
@@ -291,8 +296,8 @@ export default function Admin() {
               />
             </label>
 
-            <label className="field">
-              <span>Year</span>
+            {!isBlog && <label className="field">
+              <span>Release year</span>
               <input
                 inputMode="numeric"
                 max="9999"
@@ -302,19 +307,21 @@ export default function Admin() {
                 type="number"
                 value={form.year}
               />
-            </label>
+            </label>}
 
             <label className="field">
-              <span>Category</span>
+              <span>Post type</span>
               <select onChange={(event) => updateField("category", event.target.value)} value={form.category}>
                 <option value="book">Book</option>
                 <option value="movie">Movie</option>
+                <option value="game">Game</option>
                 <option value="music">Music</option>
                 <option value="other">Other</option>
+                <option value="blog">Blog (no rating)</option>
               </select>
             </label>
 
-            <div className="field">
+            {!isBlog && <div className="field">
               <label>Rating</label>
               <div className="star-picker" aria-label="Rating">
                 {[1, 2, 3, 4, 5].map((value) => (
@@ -329,7 +336,7 @@ export default function Admin() {
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
 
             <label className="field field-full">
               <span>Excerpt</span>
@@ -341,9 +348,9 @@ export default function Admin() {
             </label>
 
             <label className="field field-full">
-              <span>Cover image</span>
+              <span>{isBlog ? "Picture (optional, up to 3 MB)" : "Cover image (optional, up to 3 MB)"}</span>
               <input
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp,image/gif"
                 onChange={(event) => {
                   updateField("cover", event.target.files?.[0] || null);
                   setRemoveCover(false);
@@ -375,7 +382,7 @@ export default function Admin() {
             )}
 
             <div className="field field-full">
-              <label htmlFor="review-body">Review body</label>
+              <label htmlFor="review-body">{isBlog ? "Blog body" : "Review body"}</label>
               <div className="editor-toolbar">
                 <button
                   className="toolbar-button"
@@ -436,7 +443,7 @@ export default function Admin() {
           <div className="admin-actions">
             {!loadError && (
               <button className="primary-button" disabled={submitting || loadingReview} type="button" onClick={submitReview}>
-                {submitting ? "Saving..." : isEditing ? "Save Changes" : "Publish Review"}
+                {submitting ? "Saving..." : isEditing ? "Save Changes" : "Publish Post"}
               </button>
             )}
             {isEditing && (

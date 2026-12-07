@@ -47,7 +47,7 @@ export default function ReviewCard({ review, index }) {
     <article className="review-card" style={{ "--delay": delay }}>
       {coverSource ? (
         <img className="card-cover" src={coverSource} alt={`${review.title} cover`} />
-      ) : (
+      ) : category !== "blog" && (
         <div className={`card-cover placeholder placeholder-${category}`} aria-hidden="true">
           {formatCategory(category).charAt(0)}
         </div>
@@ -56,11 +56,11 @@ export default function ReviewCard({ review, index }) {
       <div className="card-content">
         <span className="category-tag">{formatCategory(category)}</span>
         <h2 className="card-title">{review.title}</h2>
-        <p className="card-year">{review.year}</p>
+        {category !== "blog" && <p className="card-year">{review.year}</p>}
         <div className="card-meta-row">
-          <div className="stars" aria-label={`${review.rating} out of 5 stars`}>
+          {category !== "blog" && <div className="stars" aria-label={`${review.rating} out of 5 stars`}>
             {renderStars(review.rating)}
-          </div>
+          </div>}
           <HeartButton initialCount={review.hearts_count} reviewId={review.id} />
         </div>
         <p className="card-excerpt">{formatExcerpt(review.excerpt)}</p>

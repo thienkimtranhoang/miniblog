@@ -128,7 +128,7 @@ export default function ReviewPage() {
 
       <main className="review-page">
         <Link className="back-link" to="/">
-          ← All reviews
+          ← All posts
         </Link>
 
         {loading && <div className="loading-state">Loading review...</div>}
@@ -142,7 +142,7 @@ export default function ReviewPage() {
 
         {!loading && !error && review && (
           <article className="review-article">
-            <div className="review-cover-wrap">
+            {(coverSource || category !== "blog") && <div className="review-cover-wrap">
               {coverSource ? (
                 <img className="review-cover" src={coverSource} alt={`${review.title} cover`} />
               ) : (
@@ -150,18 +150,18 @@ export default function ReviewPage() {
                   {formatCategory(category).charAt(0)}
                 </div>
               )}
-            </div>
+            </div>}
 
             <header className="review-header">
               <span className="category-tag">{formatCategory(category)}</span>
               <h1>{review.title}</h1>
-              <p className="review-year">{review.year}</p>
+              {category !== "blog" && <p className="review-year">{review.year}</p>}
             </header>
 
             <div className="review-meta">
-              <div className="stars" aria-label={`${review.rating} out of 5 stars`}>
+              {category !== "blog" && <div className="stars" aria-label={`${review.rating} out of 5 stars`}>
                 {renderStars(review.rating)}
-              </div>
+              </div>}
               <span className="review-date">{formatDate(review.created_at)}</span>
               <HeartButton initialCount={review.hearts_count} reviewId={review.id} />
             </div>
@@ -174,11 +174,11 @@ export default function ReviewPage() {
 
             <div className="delete-area">
               <Link className="secondary-button" to={`/admin/edit/${review.id}`}>
-                Edit review
+                Edit post
               </Link>
 
               <button className="danger-button" type="button" onClick={() => setDeleteOpen((open) => !open)}>
-                Delete review
+                Delete post
               </button>
 
               {deleteOpen && (

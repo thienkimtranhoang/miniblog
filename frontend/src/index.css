@@ -360,6 +360,10 @@ button {
   background: linear-gradient(135deg, #120f2f, #4c1d95 56%, #8b5cf6);
 }
 
+.placeholder-game {
+  background: linear-gradient(135deg, #12352f, #513468);
+}
+
 .placeholder-music {
   background: linear-gradient(135deg, #27102c, #9333ea 58%, #f0abfc);
 }

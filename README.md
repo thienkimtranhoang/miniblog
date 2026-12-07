@@ -1,6 +1,8 @@
 # Mimon Review Blog
 
-A personal review blog for long-form writing about books, movies, music, and other media. The app has a React/Vite frontend, a Python FastAPI backend, PostgreSQL storage, local cover uploads, and a small password-gated publishing page.
+A personal blog for long-form writing about books, movies, games, music, other media, and everyday life. The app has a React/Vite frontend, a Python FastAPI backend, PostgreSQL storage, optional image uploads, and a small password-gated publishing page.
+
+Choose Book, Movie, Game, Music, or Other for a rated review with a release year. Choose Blog for a post without a rating or release year. Every type supports an optional JPEG, PNG, WEBP, or GIF image up to 3 MB. Existing posts are preserved by the automatic database migration on backend startup.
 
 ## Backend
 
@@ -79,7 +81,61 @@ The same password is required by the backend in the `X-Admin-Password` header fo
 
 ## Deployment Note
 
-PostgreSQL now handles review data, but cover images are still stored on the backend filesystem. For production, either use a persistent disk/volume for `backend/uploads` or move covers to object storage such as S3, Cloudflare R2, Supabase Storage, or UploadThing.
+PostgreSQL handles post data. Images use the backend filesystem by default locally. Set `IMAGE_STORAGE=database` to store and serve images through PostgreSQL instead; this is also the default on Vercel. Database image storage suits a small personal blog; for a large image library, use object storage instead. Local filesystem mode needs a persistent disk in production.
+
+## Vercel Backend Deployment
+
+Use two Vercel projects from this repository: one rooted at `backend`, and one rooted at `frontend`.
+
+### 1. Prepare hosted PostgreSQL
+
+Create a hosted PostgreSQL database, for example through the Vercel Marketplace. Copy its public connection URL, including the provider's SSL settings (usually `sslmode=require`). A local Docker URL or a provider's internal-only hostname cannot be reached from Vercel. Use the provider's pooled URL if available.
+
+### 2. Import the backend
+
+Push the code to GitHub, then import the repository into Vercel with:
+
+```text
+Root Directory: backend
+Framework Preset: FastAPI (auto-detected)
+Build Command: leave the default; do not add uvicorn
+Output Directory: leave the default
+```
+
+The existing `main.py` exports `app`, and `requirements.txt` declares the dependencies. Vercel detects these without an `api/` wrapper or rewrite configuration. `backend/.python-version` selects Python 3.12. Vercel runs the API as a function, so there is no Start Command.
+
+Set backend environment variables before deploying:
+
+```text
+DATABASE_URL=postgresql://<user>:<password>@<public-host>/<database>?sslmode=require
+ADMIN_PASSWORD=<your own strong password>
+CORS_ORIGINS=https://<your-frontend>.vercel.app
+IMAGE_STORAGE=database
+```
+
+Keep `ADMIN_PASSWORD` and `DATABASE_URL` in the backend project only. Do not put the admin password in a `VITE_` variable: those variables are exposed in the browser bundle. `CORS_ORIGINS` accepts comma-separated exact origins, with no trailing slash. If the frontend URL is not known yet, update this value and redeploy the backend after creating the frontend.
+
+Deploy, then open `https://<your-backend>.vercel.app/reviews` and `/docs`. The first request initializes or migrates the tables. The database user needs permission to create tables and alter the existing schema. If the browser frontend receives a Vercel login page rather than JSON, check Deployment Protection: the production API must be reachable by readers. Admin write endpoints still require your password.
+
+### 3. Connect the frontend
+
+Import the same repository as another Vercel project, with root directory `frontend` and the Vite defaults (`npm run build`, output `dist`). Set:
+
+```text
+VITE_API_BASE_URL=https://<your-backend>.vercel.app
+```
+
+Use no trailing slash. Deploy the frontend, update backend `CORS_ORIGINS` to its final URL, and redeploy the backend. Redeploy the frontend whenever its `VITE_API_BASE_URL` changes.
+
+### 4. Verify posts and pictures
+
+Open `/admin` on the frontend and enter the backend `ADMIN_PASSWORD`. Publish a game review, a blog without a picture, and a blog with a picture. Check filtering, editing, image removal, and deletion. Redeploy the backend and confirm uploaded pictures still load: in database mode they persist in PostgreSQL.
+
+Existing files in `backend/uploads` are not automatically moved to PostgreSQL. Before switching an existing site to database mode, back up the files and re-upload the images on the affected posts. Existing post text remains in the database; moving to a different database requires a separate database export/import.
+
+Images are capped at 3 MB to leave room for multipart fields under Vercel's 4.5 MB request limit. Keep the full request below that platform limit, including the Markdown body. No `UPLOAD_DIR` setting is needed on Vercel.
+
+Official references: [FastAPI on Vercel](https://vercel.com/docs/frameworks/backend/fastapi), [function limits](https://vercel.com/docs/functions/limitations).
 
 ## Render Deployment
 
@@ -148,7 +204,6 @@ Add these environment variables:
 
 ```text
 VITE_API_BASE_URL=https://<your-backend-service>.onrender.com
-VITE_ADMIN_PASSWORD=<same value as ADMIN_PASSWORD>
 ```
 
 Add a rewrite rule for React Router:

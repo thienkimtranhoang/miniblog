@@ -117,20 +117,20 @@ export default function Home() {
       </section>
 
       <main className="reviews-section" id="reviews">
-        <span className="section-kicker">Latest reviews</span>
+        <span className="section-kicker">Latest posts</span>
 
-        {loading && <div className="loading-state">Loading reviews...</div>}
+        {loading && <div className="loading-state">Loading posts...</div>}
 
         {!loading && error && (
           <div className="error-state">
-            <h2>Reviews are unavailable.</h2>
+            <h2>Posts are unavailable.</h2>
             <p>{error}</p>
           </div>
         )}
 
         {!loading && !error && visibleReviews.length === 0 && (
           <div className="empty-state">
-            <h2>No reviews yet.</h2>
+            <h2>No posts yet.</h2>
             <p>Published pieces will appear here.</p>
           </div>
         )}

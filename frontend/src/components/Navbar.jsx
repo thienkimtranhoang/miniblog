@@ -5,8 +5,10 @@ const FILTERS = [
   { value: "all", label: "All" },
   { value: "book", label: "Books" },
   { value: "movie", label: "Movies" },
+  { value: "game", label: "Games" },
   { value: "music", label: "Music" },
   { value: "other", label: "Other" },
+  { value: "blog", label: "Blog" },
 ];
 
 
@@ -20,7 +22,7 @@ export default function Navbar({ activeCategory = "all", onCategoryChange, showF
 
         <nav className="nav-right" aria-label="Primary navigation">
           {showFilters && (
-            <div className="filter-tabs" aria-label="Review filters">
+            <div className="filter-tabs" aria-label="Post filters">
               {FILTERS.map((filter) => (
                 <button
                   className={`filter-tab ${activeCategory === filter.value ? "active" : ""}`}
