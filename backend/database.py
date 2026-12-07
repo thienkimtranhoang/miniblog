@@ -52,13 +52,6 @@ def init_db():
             )
             cursor.execute(
                 """
-                UPDATE reviews
-                SET year = EXTRACT(YEAR FROM created_at)::INTEGER
-                WHERE year IS NULL AND category <> 'blog'
-                """
-            )
-            cursor.execute(
-                """
                 ALTER TABLE reviews
                 ALTER COLUMN year DROP NOT NULL,
                 ALTER COLUMN rating DROP NOT NULL

@@ -109,11 +109,11 @@ def clean_required_text(value: str, field_name: str):
 
 def normalize_post(title, year, category, rating, excerpt, body):
     category = normalize_category(category)
-    if category != "blog" and (year is None or rating is None):
-        raise HTTPException(status_code=400, detail="Year and rating are required for reviews")
+    if category != "blog" and rating is None:
+        raise HTTPException(status_code=400, detail="Rating is required for reviews")
     return dict(
         title=clean_required_text(title, "Title"),
-        year=None if category == "blog" else normalize_year(year),
+        year=None if category == "blog" or year is None else normalize_year(year),
         category=category,
         rating=None if category == "blog" else normalize_rating(rating),
         excerpt=clean_required_text(excerpt, "Excerpt"),

@@ -56,7 +56,7 @@ export default function ReviewCard({ review, index }) {
       <div className="card-content">
         <span className="category-tag">{formatCategory(category)}</span>
         <h2 className="card-title">{review.title}</h2>
-        {category !== "blog" && <p className="card-year">{review.year}</p>}
+        {category !== "blog" && review.year != null && <p className="card-year">{review.year}</p>}
         <div className="card-meta-row">
           {category !== "blog" && <div className="stars" aria-label={`${review.rating} out of 5 stars`}>
             {renderStars(review.rating)}

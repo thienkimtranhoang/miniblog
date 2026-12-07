@@ -41,10 +41,22 @@ class PostTests(unittest.TestCase):
         for category in ("book", "movie", "game", "music", "other"):
             with self.subTest(category=category):
                 self.assertEqual(self.publish(category=category, year=2026, rating=4).status_code, 201)
+                without_year = self.publish(category=category, rating=4)
+                self.assertEqual(without_year.status_code, 201)
+                self.assertIsNone(without_year.json()["year"])
                 self.assertEqual(self.publish(category=category).status_code, 400)
         self.assertEqual(self.publish(category="invalid").status_code, 400)
         self.assertEqual(self.publish(category="game", year=2026, rating=6).status_code, 400)
         self.assertEqual(self.publish(category="game", year=10000, rating=4).status_code, 400)
+
+    def test_edit_can_clear_release_year(self):
+        for year_fields in ({}, {"year": ""}):
+            response = self.client.put("/reviews/1", data={**self.fields, "category": "game", "rating": 4, **year_fields},
+                                       headers=self.headers)
+            self.assertEqual(response.status_code, 200)
+            self.assertIsNone(response.json()["year"])
+        response = self.publish(category="book", year="not-a-year", rating=4)
+        self.assertEqual(response.status_code, 422)
 
     def test_blog_discards_stale_review_metadata(self):
         response = self.publish(year=2026, rating=4)

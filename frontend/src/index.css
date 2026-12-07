@@ -805,6 +805,33 @@ input[type="checkbox"] {
   align-items: start;
 }
 
+.image-paste-area {
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  cursor: text;
+}
+
+.image-paste-area:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.image-paste-area p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.image-paste-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  margin: 14px 0;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
 .current-cover img {
   width: min(220px, 100%);
   aspect-ratio: 16 / 10;

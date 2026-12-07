@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
+import { clipboardImage, imageError, IMAGE_TYPES } from "../imageUpload.js";
 
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
@@ -29,6 +30,8 @@ export default function Admin() {
   const isBlog = form.category === "blog";
   const [currentCoverUrl, setCurrentCoverUrl] = useState("");
   const [removeCover, setRemoveCover] = useState(false);
+  const [coverPreview, setCoverPreview] = useState("");
+  const [coverError, setCoverError] = useState("");
   const [loadingReview, setLoadingReview] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -36,6 +39,16 @@ export default function Admin() {
   const [submitting, setSubmitting] = useState(false);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!form.cover) {
+      setCoverPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(form.cover);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [form.cover]);
 
   useEffect(() => {
     if (!unlocked || !isEditing) {
@@ -100,6 +113,23 @@ export default function Admin() {
 
   function updateField(name, value) {
     setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  function chooseCover(file) {
+    if (!file || submitting) return;
+    const error = imageError(file);
+    setCoverError(error);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (error) return;
+    updateField("cover", file);
+    setRemoveCover(false);
+  }
+
+  function pasteImage(event) {
+    const image = clipboardImage(event.clipboardData);
+    if (!image) return;
+    event.preventDefault();
+    chooseCover(image);
   }
 
   function getCoverSource(coverUrl) {
@@ -169,8 +199,12 @@ export default function Admin() {
   }
 
   async function submitReview() {
-    if (!form.title.trim() || (!isBlog && !String(form.year).trim()) || !form.excerpt.trim() || !form.body.trim()) {
-      setStatus({ type: "error", message: isBlog ? "Title, excerpt, and body are required." : "Title, year, excerpt, and body are required." });
+    if (!form.title.trim() || !form.excerpt.trim() || !form.body.trim()) {
+      setStatus({ type: "error", message: "Title, excerpt, and body are required." });
+      return;
+    }
+    if (!isBlog && form.year !== "" && (!Number.isInteger(Number(form.year)) || Number(form.year) < 0 || Number(form.year) > 9999)) {
+      setStatus({ type: "error", message: "Release year must be a whole number between 0 and 9999, or left blank." });
       return;
     }
     if (!adminPassword) {
@@ -184,7 +218,7 @@ export default function Admin() {
 
     const payload = new FormData();
     payload.append("title", form.title);
-    if (!isBlog) payload.append("year", String(form.year));
+    if (!isBlog && String(form.year).trim()) payload.append("year", String(form.year));
     payload.append("category", form.category);
     if (!isBlog) payload.append("rating", String(form.rating));
     payload.append("excerpt", form.excerpt);
@@ -275,7 +309,7 @@ export default function Admin() {
           <p>{isEditing ? "Revise the saved piece and keep its original date." : "Draft in Markdown, attach a cover if you have one, then publish."}</p>
         </header>
 
-        <section className="admin-panel">
+        <section className="admin-panel" onPaste={pasteImage}>
           {loadingReview && <div className="loading-state">Loading review...</div>}
 
           {loadError && (
@@ -297,7 +331,7 @@ export default function Admin() {
             </label>
 
             {!isBlog && <label className="field">
-              <span>Release year</span>
+              <span>Release year (optional)</span>
               <input
                 inputMode="numeric"
                 max="9999"
@@ -347,20 +381,29 @@ export default function Admin() {
               />
             </label>
 
-            <label className="field field-full">
-              <span>{isBlog ? "Picture (optional, up to 3 MB)" : "Cover image (optional, up to 3 MB)"}</span>
+            <div className="field field-full">
+              <label htmlFor="cover-image">{isBlog ? "Picture (optional, up to 3 MB)" : "Cover image (optional, up to 3 MB)"}</label>
+              <div className="image-paste-area" tabIndex={0} aria-label="Paste a post image here" aria-describedby="image-paste-hint">
+                <p id="image-paste-hint">Copy an image, click here, and press Ctrl+V (⌘V on Mac), or choose a file below. Pasting an image in the body editor also attaches it as the post picture.</p>
+                {coverPreview && <img className="image-paste-preview" src={coverPreview} alt="Selected post picture" />}
+                {form.cover && <p className="status-line" role="status">Selected: {form.cover.name || "Clipboard image"}. Ready to save.</p>}
+              </div>
               <input
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                onChange={(event) => {
-                  updateField("cover", event.target.files?.[0] || null);
-                  setRemoveCover(false);
-                }}
+                id="cover-image"
+                accept={IMAGE_TYPES.join(",")}
+                disabled={submitting}
+                onChange={(event) => chooseCover(event.target.files?.[0])}
                 ref={fileInputRef}
                 type="file"
               />
-            </label>
+              {form.cover && <button className="secondary-button" type="button" disabled={submitting} onClick={() => {
+                updateField("cover", null);
+                setCoverError("");
+              }}>Clear selected image</button>}
+              {coverError && <p className="status-line error" role="alert">{coverError}</p>}
+            </div>
 
-            {isEditing && currentCoverUrl && (
+            {isEditing && currentCoverUrl && !form.cover && (
               <div className="field field-full current-cover">
                 <span>Current cover</span>
                 <img src={getCoverSource(currentCoverUrl)} alt="Current cover" />

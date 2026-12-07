@@ -2,7 +2,7 @@
 
 A personal blog for long-form writing about books, movies, games, music, other media, and everyday life. The app has a React/Vite frontend, a Python FastAPI backend, PostgreSQL storage, optional image uploads, and a small password-gated publishing page.
 
-Choose Book, Movie, Game, Music, or Other for a rated review with a release year. Choose Blog for a post without a rating or release year. Every type supports an optional JPEG, PNG, WEBP, or GIF image up to 3 MB. Existing posts are preserved by the automatic database migration on backend startup.
+Choose Book, Movie, Game, Music, or Other for a rated review with an optional release year. Choose Blog for a post without a rating or release year. Every type supports an optional JPEG, PNG, WEBP, or GIF image up to 3 MB. Copy an image and paste it into the image area or body editor to attach it as the post picture, or use the file picker. The selected image is previewed before saving; pasting a new image replaces the selected picture. Ordinary text pastes into the body as usual. Existing posts are preserved by the automatic database migration on backend startup. Blank release years remain blank after restarting the backend.
 
 ## Backend
 
